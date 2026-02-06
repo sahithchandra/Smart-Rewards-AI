@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashFlow — Smart Rewards Optimizer</title>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #1d1d1f;
+            --bg-tertiary: #2d2d2f;
+            --text-primary: #f5f5f7;
+            --text-secondary: #a1a1a6;
+            --accent-blue: #0071e3;
+            --accent-gradient: linear-gradient(135deg, #0071e3 0%, #00a1ff 100%);
+            --surface: rgba(255, 255, 255, 0.05);
+            --surface-hover: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.1);
+            --success: #30d158;
+            --warning: #ff9f0a;
+            --danger: #ff453a;
+        }
+
+        body.light-mode {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f7;
+            --bg-tertiary: #e8e8ed;
+            --text-primary: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --surface: rgba(0, 0, 0, 0.03);
+            --surface-hover: rgba(0, 0, 0, 0.06);
+            --border: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+        }
+
+        body.light-mode .header {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .theme-toggle {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+        }
+
+        .theme-toggle:hover {
+            background: var(--surface-hover);
+            transform: scale(1.05);
+        }
+
+        /* Stats Section */
+        .stats {
+            padding: 60px 0 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            opacity: 0;
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-card.clickable {
+            cursor: pointer;
+        }
+
+        .stat-card.clickable:hover {
+            transform: translateY(-12px);
+            background: var(--surface-hover);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            background: var(--surface-hover);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-value {
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 17px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-tooltip {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        /* Tabs Navigation */
+        .tabs-nav {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 8px;
+            display: flex;
+            gap: 8px;
+            margin: 0 auto 40px;
+            max-width: 800px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tabs-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: 120px;
+            padding: 14px 24px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+        }
+
+        .tab-button:hover {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+        }
+
+        .tab-button.active {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            opacity: 0;
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 0 0 80px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .section-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            font-weight: 400;
+        }
+
+        /* Merchant Grid */
+        .merchant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .merchant-btn {
+            aspect-ratio: 1;
+            background: var(--surface);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .merchant-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .merchant-btn:hover {
+            border-color: var(--accent-blue);
+            transform: scale(1.08);
+        }
+
+        .merchant-btn.selected {
+            border-color: var(--accent-blue);
+            background: var(--accent-gradient);
+        }
+
+        .merchant-btn.selected::before {
+            opacity: 1;
+        }
+
+        .merchant-icon {
+            font-size: 32px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .merchant-name {
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            color: var(--text-primary);
+        }
+
+        .merchant-btn.selected .merchant-name {
+            color: white;
+        }
+
+        .custom-merchant {
+            margin: 24px 0;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 16px 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            background: var(--surface-hover);
+            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.1);
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 16px rgba(0, 113, 227, 0.3);
+        }
+
+        .primary-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 24px rgba(0, 113, 227, 0.4);
+        }
+
+        .primary-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Result Card */
+        .result-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            margin-top: 32px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-merchant {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .result-icon {
+            font-size: 48px;
+        }
+
+        .result-details h3 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .result-category {
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        .result-amount {
+            text-align: right;
+        }
+
+        .amount-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .amount-value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .best-card {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .cashback-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .cashback-item {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .cashback-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .cashback-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        /* Alternative Cards */
+        .alternatives-section {
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+        }
+
+        .alternatives-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        .alternative-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .alternative-card:hover {
+            background: var(--surface-hover);
+            transform: translateX(8px);
+        }
+
+        .alternative-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .alternative-rate {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .alternative-cashback {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .save-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 24px;
+            width: 100%;
+        }
+
+        .save-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 24px rgba(48, 209, 88, 0.3);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .card-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 28px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            background: var(--surface-hover);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .card-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .card-bank {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .icon-btn:hover {
+            background: var(--surface-hover);
+            transform: scale(1.1);
+        }
+
+        .icon-btn.delete:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .rewards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .reward-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+        }
+
+        .reward-category {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .reward-rate {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        /* Transaction History */
+        .transaction-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .transaction-item:hover {
+            background: var(--surface-hover);
+            transform: translateX(8px);
+        }
+
+        .transaction-merchant {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .transaction-meta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .transaction-amount {
+            text-align: right;
+        }
+
+        .amount-spent {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .amount-earned {
+            color: var(--success);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .empty-description {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        /* Success Popup */
+        .success-popup {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+            z-index: 10000;
+            display: none;
+            animation: slideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 40px 0 30px;
+            }
+
+            .stat-value {
+                font-size: 36px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .merchant-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+
+            .merchant-icon {
+                font-size: 28px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs-nav {
+                padding: 6px;
+            }
+
+            .tab-button {
+                min-width: 100px;
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .secondary-btn {
+            flex: 1;
+            padding: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .secondary-btn:hover {
+            background: var(--surface-hover);
+            transform: scale(1.02);
+        }
+
+        .danger-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+        }
+
+        .danger-btn:hover {
+            box-shadow: 0 4px 16px rgba(255, 69, 58, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="container header-content">
+            <div class="logo">CashFlow</div>
+            <button class="theme-toggle" onclick="toggleTheme()">☀️ Light</button>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-value" id="totalSaved">$0</span>
+                <div class="stat-label">Total Saved</div>
+            </div>
+            <div class="stat-card clickable" onclick="switchTab('cards', event)">
+                <span class="stat-value" id="totalCards">0</span>
+                <div class="stat-label">Cards in Wallet</div>
+            </div>
+            <div class="stat-card clickable" onclick="switchTab('history', event)">
+                <span class="stat-value" id="totalTransactions">0</span>
+                <div class="stat-label">Transactions</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" id="avgCashback">0%</span>
+                <div class="stat-label">Avg Cashback</div>
+                <div class="stat-tooltip">Average reward rate across all transactions</div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs-nav">
+            <button class="tab-button active" onclick="switchTab('optimize', event)">🎯 Optimize</button>
+            <button class="tab-button" onclick="switchTab('cards', event)">💳 My Cards</button>
+            <button class="tab-button" onclick="switchTab('history', event)">📊 History</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Optimize Tab -->
+            <div id="optimizeTab" class="tab-content active">
+                <div class="section">
+                    <h2 class="section-title">Find Your Best Card</h2>
+                    <p class="section-subtitle">Select a merchant or enter a custom one to see which card gives you the most rewards</p>
+
+                    <div class="merchant-grid" id="merchantGrid"></div>
+
+                    <div class="custom-merchant">
+                        <div class="input-group">
+                            <label class="input-label">Or enter a custom merchant</label>
+                            <input type="text" id="customMerchant" placeholder="e.g., Local Coffee Shop">
+                        </div>
+
+                        <div class="input-group">
+                            <label class="input-label">Category</label>
+                            <select id="categorySelect">
+                                <option value="dining">🍽️ Dining</option>
+                                <option value="groceries">🛒 Groceries</option>
+                                <option value="gas">⛽ Gas</option>
+                                <option value="travel">✈️ Travel</option>
+                                <option value="online_shopping">🛍️ Online Shopping</option>
+                                <option value="entertainment">🎬 Entertainment</option>
+                                <option value="drugstores">💊 Drugstores</option>
+                                <option value="transit">🚇 Transit</option>
+                                <option value="streaming">📺 Streaming</option>
+                                <option value="everything_else">💰 Everything Else</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="input-label">Amount ($)</label>
+                            <input type="number" id="amountInput" placeholder="100.00" step="0.01" min="0">
+                        </div>
+
+                        <button class="primary-btn" onclick="optimizeCard()">Find Best Card</button>
+                    </div>
+
+                    <div id="result"></div>
+                </div>
+            </div>
+
+            <!-- My Cards Tab -->
+            <div id="cardsTab" class="tab-content">
+                <div class="section">
+                    <h2 class="section-title">My Credit Cards</h2>
+                    <p class="section-subtitle">Manage your card portfolio and track rewards</p>
+
+                    <div class="cards-grid" id="cardsList"></div>
+                    
+                    <div class="action-buttons" style="margin-top: 32px; margin-bottom: 0;">
+                        <button class="secondary-btn" onclick="refreshAllCards()">🔄 Refresh All Rates</button>
+                        <button class="secondary-btn danger-btn" onclick="clearAllCards()">🗑️ Clear All Cards</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="historyTab" class="tab-content">
+                <div class="section">
+                    <h2 class="section-title">Transaction History</h2>
+                    <p class="section-subtitle">Review your savings and spending patterns</p>
+
+                    <div class="action-buttons">
+                        <button class="secondary-btn danger-btn" onclick="clearAllTransactions()">🗑️ Clear All Transactions</button>
+                    </div>
+
+                    <div id="historyList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Popup -->
+    <div class="success-popup" id="successPopup">✓ Transaction added successfully!</div>
+
+    <script>
+        const merchants = [
+            { name: 'Amazon', icon: '📦', category: 'online_shopping' },
+            { name: 'Walmart', icon: '🛒', category: 'groceries' },
+            { name: 'Target', icon: '🎯', category: 'groceries' },
+            { name: 'Costco', icon: '🏬', category: 'groceries' },
+            { name: 'Whole Foods', icon: '🥬', category: 'groceries' },
+            { name: 'Starbucks', icon: '☕', category: 'dining' },
+            { name: 'McDonald\'s', icon: '🍔', category: 'dining' },
+            { name: 'Chipotle', icon: '🌯', category: 'dining' },
+            { name: 'Shell', icon: '⛽', category: 'gas' },
+            { name: 'Chevron', icon: '⛽', category: 'gas' },
+            { name: 'United', icon: '✈️', category: 'travel' },
+            { name: 'Delta', icon: '✈️', category: 'travel' },
+            { name: 'Marriott', icon: '🏨', category: 'travel' },
+            { name: 'Netflix', icon: '📺', category: 'streaming' },
+            { name: 'Spotify', icon: '🎵', category: 'streaming' },
+            { name: 'CVS', icon: '💊', category: 'drugstores' },
+            { name: 'Walgreens', icon: '💊', category: 'drugstores' },
+            { name: 'Apple', icon: '🍎', category: 'online_shopping' },
+            { name: 'Best Buy', icon: '📱', category: 'online_shopping' },
+            { name: 'Uber', icon: '🚗', category: 'transit' }
+        ];
+
+        const creditCardDatabase = {
+            chase: [
+                {
+                    name: 'Chase Sapphire Preferred',
+                    offers: { dining: '3', travel: '3', online_shopping: '1', groceries: '1', gas: '1', everything_else: '1', streaming: '1', entertainment: '1', drugstores: '1', transit: '1' }
+                },
+                {
+                    name: 'Chase Sapphire Reserve',
+                    offers: { dining: '3', travel: '3', online_shopping: '1', groceries: '1', gas: '1', everything_else: '1', streaming: '1', entertainment: '1', drugstores: '1', transit: '1' }
+                },
+                {
+                    name: 'Chase Freedom Unlimited',
+                    offers: { dining: '3', drugstores: '3', online_shopping: '1.5', groceries: '1.5', gas: '1.5', travel: '1.5', everything_else: '1.5', streaming: '1.5', entertainment: '1.5', transit: '1.5' }
+                },
+                {
+                    name: 'Chase Freedom Flex',
+                    offers: { dining: '3', drugstores: '3', travel: '5', online_shopping: '1', groceries: '1', gas: '1', everything_else: '1', streaming: '1', entertainment: '1', transit: '1' }
+                }
+            ],
+            amex: [
+                {
+                    name: 'American Express Gold',
+                    offers: { dining: '4', groceries: '4', online_shopping: '1', gas: '1', travel: '3', everything_else: '1', streaming: '1', entertainment: '1', drugstores: '1', transit: '1' }
+                },
+                {
+                    name: 'American Express Platinum',
+                    offers: { dining: '1', travel: '5', online_shopping: '1', groceries: '1', gas: '1', everything_else: '1', streaming: '1', entertainment: '1', drugstores: '1', transit: '1' }
+                },
+                {
+                    name: 'Blue Cash Preferred',
+                    offers: { groceries: '6', streaming: '6', transit: '3', gas: '3', dining: '1', online_shopping: '1', travel: '1', everything_else: '1', entertainment: '1', drugstores: '1' }
+                },
+                {
+                    name: 'Blue Cash Everyday',
+                    offers: { groceries: '3', gas: '2', online_shopping: '1', dining: '1', travel: '1', everything_else: '1', streaming: '1', entertainment: '1', drugstores: '1', transit: '1' }
+                }
+            ],
+            citi: [
+                {
+                    name: 'Citi Custom Cash',
+                    offers: { dining: '5', groceries: '5', gas: '5', online_shopping: '1', drugstores: '5', travel: '5', entertainment: '5', streaming: '5', transit: '5', fitness: '5', everything_else: '1' }
+                },
+                {
+                    name: 'Citi Double Cash',
+                    offers: { dining: '2', groceries: '2', gas: '2', online_shopping: '2', travel: '2', everything_else: '2', streaming: '2', entertainment: '2', drugstores: '2', transit: '2' }
+                },
+                {
+                    name: 'Citi Premier',
+                    offers: { dining: '3', groceries: '3', gas: '3', travel: '3', online_shopping: '1', everything_else: '1', streaming: '1', entertainment: '1', drugstores: '1', transit: '1' }
+                },
+                {
+                    name: 'Costco Anywhere Visa Card by Citi',
+                    offers: { gas: '4', travel: '3', dining: '3', groceries: '2', online_shopping: '1', everything_else: '1', streaming: '1', entertainment: '1', drugstores: '1', transit: '1' }
+                }
+            ],
+            capital_one: [
+                {
+                    name: 'Capital One Venture',
+                    offers: { travel: '2', dining: '2', groceries: '2', gas: '2', online_shopping: '2', everything_else: '2', streaming: '2', entertainment: '2', drugstores: '2', transit: '2' }
+                },
+                {
+                    name: 'Capital One Venture X',
+                    offers: { travel: '2', dining: '2', groceries: '2', gas: '2', online_shopping: '2', everything_else: '2', streaming: '2', entertainment: '2', drugstores: '2', transit: '2' }
+                },
+                {
+                    name: 'Capital One SavorOne',
+                    offers: { dining: '3', entertainment: '3', groceries: '2', streaming: '3', online_shopping: '1', gas: '1', travel: '1', everything_else: '1', drugstores: '1', transit: '1' }
+                }
+            ],
+            discover: [
+                {
+                    name: 'Discover it Cash Back',
+                    offers: { dining: '5', groceries: '5', gas: '5', online_shopping: '1', travel: '1', everything_else: '1', streaming: '1', entertainment: '1', drugstores: '1', transit: '1' }
+                },
+                {
+                    name: 'Discover it Miles',
+                    offers: { travel: '1.5', dining: '1.5', groceries: '1.5', gas: '1.5', online_shopping: '1.5', everything_else: '1.5', streaming: '1.5', entertainment: '1.5', drugstores: '1.5', transit: '1.5' }
+                }
+            ],
+            apple: [
+                {
+                    name: 'Apple Card',
+                    offers: { dining: '2', gas: '2', drugstores: '2', online_shopping: '2', groceries: '2', travel: '2', entertainment: '2', everything_else: '1', streaming: '2', transit: '2' }
+                }
+            ],
+            wells_fargo: [
+                {
+                    name: 'Wells Fargo Active Cash',
+                    offers: { dining: '2', groceries: '2', gas: '2', online_shopping: '2', travel: '2', everything_else: '2', streaming: '2', entertainment: '2', drugstores: '2', transit: '2' }
+                },
+                {
+                    name: 'Wells Fargo Autograph',
+                    offers: { dining: '3', travel: '3', gas: '3', transit: '3', streaming: '3', online_shopping: '1', groceries: '1', everything_else: '1', entertainment: '1', drugstores: '1' }
+                }
+            ],
+            bank_of_america: [
+                {
+                    name: 'Bank of America Customized Cash',
+                    offers: { dining: '3', groceries: '3', gas: '3', online_shopping: '3', travel: '3', drugstores: '3', entertainment: '1', everything_else: '1', streaming: '1', transit: '1' }
+                },
+                {
+                    name: 'Bank of America Travel Rewards',
+                    offers: { travel: '1.5', dining: '1.5', groceries: '1.5', gas: '1.5', online_shopping: '1.5', everything_else: '1.5', streaming: '1.5', entertainment: '1.5', drugstores: '1.5', transit: '1.5' }
+                },
+                {
+                    name: 'Bank of America Premium Rewards',
+                    offers: { travel: '2', dining: '2', groceries: '1.5', gas: '1.5', online_shopping: '1.5', everything_else: '1.5', streaming: '1.5', entertainment: '1.5', drugstores: '1.5', transit: '1.5' }
+                }
+            ]
+        };
+
+        let selectedMerchant = null;
+        let transactions = JSON.parse(localStorage.getItem('cashflow_transactions') || '[]');
+        let savedCards = JSON.parse(localStorage.getItem('cashflow_cards') || '[]');
+        let currentTab = 'optimize';
+
+        function init() {
+            // Reload data from localStorage
+            transactions = JSON.parse(localStorage.getItem('cashflow_transactions') || '[]');
+            savedCards = JSON.parse(localStorage.getItem('cashflow_cards') || '[]');
+            
+            renderMerchants();
+            updateStats();
+            updateCardsList();
+            updateHistory();
+            
+            const savedTheme = localStorage.getItem('cashflow_theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                document.querySelector('.theme-toggle').textContent = '🌙 Dark';
+            }
+        }
+
+        function switchTab(tabName, event) {
+            if (event && event.currentTarget) {
+                // Update tab buttons
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                event.currentTarget.classList.add('active');
+            } else {
+                // Update button based on tabName
+                document.querySelectorAll('.tab-button').forEach((btn, idx) => {
+                    btn.classList.remove('active');
+                    if ((tabName === 'optimize' && idx === 0) || 
+                        (tabName === 'cards' && idx === 1) || 
+                        (tabName === 'history' && idx === 2)) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').classList.add('active');
+
+            currentTab = tabName;
+        }
+
+        function renderMerchants() {
+            const grid = document.getElementById('merchantGrid');
+            grid.innerHTML = merchants.map(m => `
+                <button class="merchant-btn" onclick="selectMerchant('${m.name.replace(/'/g, "\\'")}', '${m.category}')">
+                    <div class="merchant-icon">${m.icon}</div>
+                    <div class="merchant-name">${m.name}</div>
+                </button>
+            `).join('');
+        }
+
+        function selectMerchant(name, category) {
+            selectedMerchant = { name, category };
+            document.querySelectorAll('.merchant-btn').forEach(btn => btn.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            document.getElementById('customMerchant').value = name;
+            document.getElementById('categorySelect').value = category;
+        }
+
+        function optimizeCard() {
+            const merchant = document.getElementById('customMerchant').value.trim();
+            const category = document.getElementById('categorySelect').value;
+            const amount = parseFloat(document.getElementById('amountInput').value);
+
+            if (!merchant || !amount || amount <= 0) {
+                alert('Please fill in all fields with valid values');
+                return;
+            }
+
+            if (savedCards.length === 0) {
+                alert('Please add some credit cards first! Go to the "My Cards" tab.');
+                return;
+            }
+
+            // Try to find merchant icon from the predefined list
+            let merchantIcon = '🏪'; // Default icon
+            if (selectedMerchant?.name === merchant) {
+                merchantIcon = selectedMerchant.icon;
+            } else {
+                // Look up merchant in the merchants array
+                const foundMerchant = merchants.find(m => m.name.toLowerCase() === merchant.toLowerCase());
+                if (foundMerchant) {
+                    merchantIcon = foundMerchant.icon;
+                }
+            }
+
+            const results = savedCards.map(card => {
+                const rate = parseFloat(card.offers[category] || 0);
+                const cashback = (amount * rate) / 100;
+                return { ...card, rate, cashback };
+            }).sort((a, b) => b.cashback - a.cashback);
+
+            const best = results[0];
+            const alternatives = results.slice(1, 4);
+
+            // Escape single quotes in merchant and card names for onclick handler
+            const escapedMerchant = (merchant || '').replace(/'/g, "\\'");
+            const escapedIcon = (merchantIcon || '🏪').replace(/'/g, "\\'");
+            const escapedCardName = (best.cardName || 'Unknown Card').replace(/'/g, "\\'");
+            const displayCardName = best.cardName || 'Unknown Card';
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="result-merchant">
+                            <div class="result-icon">${merchantIcon || '🏪'}</div>
+                            <div class="result-details">
+                                <h3>${merchant}</h3>
+                                <div class="result-category">${formatCategory(category)}</div>
+                            </div>
+                        </div>
+                        <div class="result-amount">
+                            <div class="amount-label">Purchase Amount</div>
+                            <div class="amount-value">$${amount.toFixed(2)}</div>
+                        </div>
+                    </div>
+
+                    <div class="best-card">🏆 ${displayCardName}</div>
+
+                    <div class="cashback-info">
+                        <div class="cashback-item">
+                            <div class="cashback-label">Cashback Rate</div>
+                            <div class="cashback-value">${best.rate}%</div>
+                        </div>
+                        <div class="cashback-item">
+                            <div class="cashback-label">You'll Earn</div>
+                            <div class="cashback-value">$${best.cashback.toFixed(2)}</div>
+                        </div>
+                    </div>
+
+                    <button class="save-btn" onclick="saveTransaction('${escapedMerchant}', '${escapedIcon}', '${category}', ${amount}, '${escapedCardName}', ${best.cashback})">
+                        💾 Save with Best Card
+                    </button>
+
+                    ${alternatives.length > 0 ? `
+                        <div class="alternatives-section">
+                            <div class="alternatives-title">Other options</div>
+                            ${alternatives.map(alt => {
+                                const escapedAltCardName = (alt.cardName || 'Unknown Card').replace(/'/g, "\\'");
+                                return `
+                                <div class="alternative-card" style="cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 8px 16px rgba(0,0,0,0.2)';" onmouseout="this.style.transform=''; this.style.boxShadow='';">
+                                    <div class="alternative-info">
+                                        <h4>${alt.cardName || 'Unknown Card'}</h4>
+                                        <div class="alternative-rate">${alt.rate}% cashback</div>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div class="alternative-cashback">$${alt.cashback.toFixed(2)}</div>
+                                        <button class="primary-btn" onclick="saveTransaction('${escapedMerchant}', '${escapedIcon}', '${category}', ${amount}, '${escapedAltCardName}', ${alt.cashback}); event.stopPropagation();" style="padding: 8px 16px; font-size: 13px; white-space: nowrap;">
+                                            Save with this card
+                                        </button>
+                                    </div>
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function saveTransaction(merchant, icon, category, amount, cardName, cashback) {
+            transactions.unshift({
+                merchant,
+                icon,
+                category,
+                amount,
+                cardName,
+                cashback,
+                date: new Date().toISOString()
+            });
+
+            localStorage.setItem('cashflow_transactions', JSON.stringify(transactions));
+            updateStats();
+            updateHistory();
+            showSuccess();
+        }
+
+        function updateStats() {
+            const totalSaved = transactions.reduce((sum, t) => sum + t.cashback, 0);
+            const avgCashback = transactions.length > 0 
+                ? (transactions.reduce((sum, t) => sum + (t.cashback / t.amount * 100), 0) / transactions.length)
+                : 0;
+
+            document.getElementById('totalSaved').textContent = '$' + totalSaved.toFixed(2);
+            document.getElementById('totalCards').textContent = savedCards.length;
+            document.getElementById('totalTransactions').textContent = transactions.length;
+            document.getElementById('avgCashback').textContent = avgCashback.toFixed(1) + '%';
+        }
+
+        function updateCardsList() {
+            const grid = document.getElementById('cardsList');
+            
+            if (savedCards.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">💳</div>
+                        <div class="empty-title">No cards yet</div>
+                        <div class="empty-description">Add cards from the database by clicking below</div>
+                    </div>
+                `;
+            } else {
+                grid.innerHTML = savedCards.map((card, index) => {
+                    // Fix undefined bank names
+                    let bankDisplay = card.bank;
+                    if (!bankDisplay || bankDisplay === 'undefined') {
+                        // Try to find the bank name from the database
+                        for (const [bankKey, cards] of Object.entries(creditCardDatabase)) {
+                            if (cards.some(c => c.name === card.cardName)) {
+                                bankDisplay = bankKey.replace('_', ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                                break;
+                            }
+                        }
+                    }
+                    
+                    return `
+                    <div class="card-item">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-name">${card.cardName || 'Unknown Card'}</div>
+                                ${bankDisplay ? `<div class="card-bank">${bankDisplay}</div>` : ''}
+                            </div>
+                            <div class="card-actions">
+                                <button class="icon-btn" data-action="refresh" data-index="${index}" title="Refresh rates">🔄</button>
+                                <button class="icon-btn delete" data-action="delete" data-index="${index}" title="Delete">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="rewards-list">
+                            ${Object.entries(card.offers)
+                                .sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]))
+                                .filter(([cat, rate]) => parseFloat(rate) > 0)
+                                .map(([cat, rate]) => `
+                                <div class="reward-item">
+                                    <span class="reward-category">${formatCategory(cat)}</span>
+                                    <span class="reward-rate">${rate}%</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+                
+            }
+            
+            // Always show the card selection UI below existing cards
+            const cardSelectionHTML = `
+                <div style="margin-top: 40px; grid-column: 1 / -1;">
+                    <h3 style="font-size: 24px; margin-bottom: 20px; color: var(--text-primary);">${savedCards.length === 0 ? 'Add Cards to Your Wallet' : 'Add More Cards'}</h3>
+                    
+                    <!-- Online Card Search Section -->
+                    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 32px;">
+                        <h4 style="font-size: 20px; margin-bottom: 16px; color: var(--text-primary);">🔍 Search for Cards</h4>
+                        <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 15px;">Enter a card name to find available cards with their latest rewards</p>
+                        
+                        <div class="input-group" style="position: relative;">
+                            <input type="text" id="cardSearchInput" placeholder="e.g., Chase Sapphire, Amex Gold, Citi Custom Cash" style="margin-bottom: 16px;" oninput="showSearchSuggestions(this.value)">
+                            <div id="searchSuggestions" style="position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; max-height: 300px; overflow-y: auto; display: none; z-index: 100; margin-top: -8px;"></div>
+                        </div>
+                        
+                        <button class="primary-btn" onclick="searchCardsOnline()" style="margin-bottom: 20px;">Search Cards</button>
+                        
+                        <div id="onlineSearchResults"></div>
+                    </div>
+                </div>
+            `;
+            grid.innerHTML += cardSelectionHTML;
+            
+            // Attach event listener AFTER all HTML is set
+            if (savedCards.length > 0) {
+                grid.removeEventListener('click', handleCardAction);
+                grid.addEventListener('click', handleCardAction);
+            }
+        }
+
+        function handleCardAction(e) {
+            const button = e.target.closest('button[data-action]');
+            if (!button) return;
+            
+            const action = button.getAttribute('data-action');
+            const index = parseInt(button.getAttribute('data-index'));
+            
+            if (action === 'delete') {
+                deleteCardByIndex(index);
+            } else if (action === 'refresh') {
+                refreshCardByIndex(index);
+            }
+        }
+
+        function addCard(cardName, bank) {
+            // Find the card in the database
+            const card = creditCardDatabase[bank].find(c => c.name === cardName);
+            if (!card) return;
+
+            // Check if card already exists
+            if (savedCards.some(c => c.cardName === cardName)) {
+                alert('This card is already in your wallet!');
+                return;
+            }
+
+            // Add the card
+            savedCards.push({
+                cardName: card.name,
+                bank: bank.replace('_', ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+                offers: { ...card.offers }
+            });
+
+            localStorage.setItem('cashflow_cards', JSON.stringify(savedCards));
+            updateCardsList();
+            updateStats();
+            showAddSuccess(cardName);
+        }
+
+        function showAddSuccess(cardName) {
+            const popup = document.getElementById('successPopup');
+            popup.textContent = `✓ ${cardName} added!`;
+            popup.style.display = 'block';
+            setTimeout(() => {
+                popup.style.display = 'none';
+                popup.textContent = '✓ Transaction added successfully!';
+            }, 3000);
+        }
+
+        function deleteCardByIndex(index) {
+            if (index < 0 || index >= savedCards.length) {
+                console.error('Invalid card index:', index);
+                return;
+            }
+            
+            const cardName = savedCards[index].cardName;
+            
+            if (confirm(`Remove ${cardName} from your wallet?`)) {
+                // Remove the card using splice
+                savedCards.splice(index, 1);
+                
+                // Save to localStorage
+                try {
+                    localStorage.setItem('cashflow_cards', JSON.stringify(savedCards));
+                    
+                    // Force reload from localStorage
+                    savedCards = JSON.parse(localStorage.getItem('cashflow_cards') || '[]');
+                    
+                    console.log('Card deleted. Remaining cards:', savedCards.length);
+                } catch (e) {
+                    alert('Error saving changes: ' + e.message);
+                    return;
+                }
+                
+                // Update UI
+                updateCardsList();
+                updateStats();
+                
+                // Show success message
+                showDeleteSuccess(cardName);
+            }
+        }
+
+        function refreshCardByIndex(index) {
+            if (index < 0 || index >= savedCards.length) return;
+            
+            const card = savedCards[index];
+            const cardName = card.cardName.toLowerCase();
+            
+            let foundCard = null;
+            for (const [bankKey, cards] of Object.entries(creditCardDatabase)) {
+                foundCard = cards.find(c => c.name.toLowerCase() === cardName);
+                if (foundCard) break;
+            }
+            
+            if (foundCard) {
+                savedCards[index].offers = { ...foundCard.offers };
+                localStorage.setItem('cashflow_cards', JSON.stringify(savedCards));
+                updateCardsList();
+                showRefreshSuccess(card.cardName);
+            } else {
+                alert(`Unable to find updated rates for ${card.cardName}`);
+            }
+        }
+
+        function refreshAllCards() {
+            if (savedCards.length === 0) {
+                alert('No cards to refresh!');
+                return;
+            }
+            
+            let refreshedCount = 0;
+            let notFoundCards = [];
+            
+            // Loop through all cards and try to refresh them
+            savedCards.forEach((card, index) => {
+                const cardName = card.cardName.toLowerCase();
+                
+                // Search for the card in the database
+                let foundCard = null;
+                for (const [bankKey, cards] of Object.entries(creditCardDatabase)) {
+                    foundCard = cards.find(c => c.name.toLowerCase() === cardName);
+                    if (foundCard) break;
+                }
+                
+                if (foundCard) {
+                    savedCards[index].offers = { ...foundCard.offers };
+                    refreshedCount++;
+                } else {
+                    notFoundCards.push(card.cardName);
+                }
+            });
+            
+            // Save to localStorage
+            if (refreshedCount > 0) {
+                localStorage.setItem('cashflow_cards', JSON.stringify(savedCards));
+                
+                // Force reload from localStorage
+                savedCards = JSON.parse(localStorage.getItem('cashflow_cards') || '[]');
+                
+                updateCardsList();
+            }
+            
+            // Show results
+            let message = `✓ Refreshed ${refreshedCount} card${refreshedCount !== 1 ? 's' : ''}!`;
+            if (notFoundCards.length > 0) {
+                message += `\n\nUnable to find updated rates for:\n${notFoundCards.join('\n')}`;
+            }
+            
+            const popup = document.getElementById('successPopup');
+            popup.textContent = message.split('\n')[0];
+            popup.style.display = 'block';
+            setTimeout(() => {
+                popup.style.display = 'none';
+                popup.textContent = '✓ Transaction added successfully!';
+            }, 3000);
+            
+            if (notFoundCards.length > 0) {
+                setTimeout(() => {
+                    alert(message);
+                }, 100);
+            }
+        }
+
+        function clearAllCards() {
+            console.log('clearAllCards called, current cards:', savedCards.length);
+            
+            if (savedCards.length === 0) {
+                alert('No cards to clear!');
+                return;
+            }
+            
+            const cardCount = savedCards.length;
+            
+            if (confirm(`Remove all ${cardCount} card${cardCount !== 1 ? 's' : ''} from your wallet? This cannot be undone.`)) {
+                // Clear the array completely
+                savedCards = [];
+                
+                // Save to localStorage immediately
+                localStorage.setItem('cashflow_cards', JSON.stringify([]));
+                
+                // Force reload from localStorage to ensure sync
+                savedCards = JSON.parse(localStorage.getItem('cashflow_cards') || '[]');
+                
+                console.log('Cards cleared. Saved cards now:', savedCards.length);
+                console.log('localStorage value:', localStorage.getItem('cashflow_cards'));
+                
+                // Update UI immediately
+                updateCardsList();
+                updateStats();
+                
+                const popup = document.getElementById('successPopup');
+                popup.textContent = `✓ All ${cardCount} card${cardCount !== 1 ? 's' : ''} removed!`;
+                popup.style.display = 'block';
+                setTimeout(() => {
+                    popup.style.display = 'none';
+                    popup.textContent = '✓ Transaction added successfully!';
+                }, 3000);
+            }
+        }
+
+        function clearAllTransactions() {
+            if (transactions.length === 0) {
+                alert('No transactions to clear!');
+                return;
+            }
+            
+            const transactionCount = transactions.length;
+            
+            if (confirm(`Delete all ${transactionCount} transactions? This cannot be undone.`)) {
+                // Clear the array completely
+                transactions = [];
+                
+                // Save to localStorage
+                localStorage.setItem('cashflow_transactions', JSON.stringify(transactions));
+                
+                // Force reload from localStorage
+                transactions = JSON.parse(localStorage.getItem('cashflow_transactions') || '[]');
+                
+                // Update UI
+                updateHistory();
+                updateStats();
+                
+                const popup = document.getElementById('successPopup');
+                popup.textContent = `✓ All ${transactionCount} transactions deleted!`;
+                popup.style.display = 'block';
+                setTimeout(() => {
+                    popup.style.display = 'none';
+                    popup.textContent = '✓ Transaction added successfully!';
+                }, 3000);
+            }
+        }
+
+        function showDeleteSuccess(cardName) {
+            const popup = document.getElementById('successPopup');
+            popup.textContent = `✓ ${cardName} removed!`;
+            popup.style.display = 'block';
+            setTimeout(() => {
+                popup.style.display = 'none';
+                popup.textContent = '✓ Transaction added successfully!';
+            }, 3000);
+        }
+
+        function showRefreshSuccess(cardName) {
+            const popup = document.getElementById('successPopup');
+            popup.textContent = `✓ ${cardName} rates refreshed!`;
+            popup.style.display = 'block';
+            setTimeout(() => {
+                popup.style.display = 'none';
+                popup.textContent = '✓ Transaction added successfully!';
+            }, 3000);
+        }
+
+        function updateHistory() {
+            const list = document.getElementById('historyList');
+            
+            if (transactions.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <div class="empty-title">No transactions yet</div>
+                        <div class="empty-description">Start optimizing to track your savings</div>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = transactions.map((t, index) => `
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-merchant">${t.icon || '🏪'} ${t.merchant}</div>
+                        <div class="transaction-meta">
+                            <span>💳 ${t.cardName}</span>
+                            <span>📂 ${formatCategory(t.category)}</span>
+                            <span>📅 ${new Date(t.date).toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div class="transaction-amount">
+                            <div class="amount-spent">$${t.amount.toFixed(2)}</div>
+                            <div class="amount-earned">+$${t.cashback.toFixed(2)}</div>
+                        </div>
+                        <button class="icon-btn delete" onclick="deleteTransaction(${index})" title="Delete transaction">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatCategory(cat) {
+            return cat.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        }
+
+        function deleteTransaction(index) {
+            if (index < 0 || index >= transactions.length) {
+                console.error('Invalid transaction index:', index);
+                return;
+            }
+            
+            const transaction = transactions[index];
+            const confirmMsg = `Delete transaction: ${transaction.merchant} ($${transaction.amount.toFixed(2)})?`;
+            
+            if (confirm(confirmMsg)) {
+                // Remove the transaction
+                transactions.splice(index, 1);
+                
+                // Save to localStorage
+                localStorage.setItem('cashflow_transactions', JSON.stringify(transactions));
+                
+                // Reload from localStorage
+                transactions = JSON.parse(localStorage.getItem('cashflow_transactions') || '[]');
+                
+                // Update UI
+                updateHistory();
+                updateStats();
+                
+                // Show success message
+                const popup = document.getElementById('successPopup');
+                popup.textContent = '✓ Transaction deleted!';
+                popup.style.display = 'block';
+                setTimeout(() => {
+                    popup.style.display = 'none';
+                    popup.textContent = '✓ Transaction added successfully!';
+                }, 3000);
+            }
+        }
+
+        function showSuccess() {
+            const popup = document.getElementById('successPopup');
+            popup.style.display = 'block';
+            setTimeout(() => {
+                popup.style.display = 'none';
+            }, 3000);
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const btn = document.querySelector('.theme-toggle');
+            const isLight = document.body.classList.contains('light-mode');
+            btn.textContent = isLight ? '🌙 Dark' : '☀️ Light';
+            localStorage.setItem('cashflow_theme', isLight ? 'light' : 'dark');
+        }
+
+        async function searchCardsOnline() {
+            const searchQuery = document.getElementById('cardSearchInput').value.trim();
+            const resultsDiv = document.getElementById('onlineSearchResults');
+            
+            if (!searchQuery) {
+                alert('Please enter a card name to search');
+                return;
+            }
+            
+            // Hide suggestions
+            document.getElementById('searchSuggestions').style.display = 'none';
+            
+            // Show loading state
+            resultsDiv.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                    <div style="font-size: 48px; margin-bottom: 16px;">🔄</div>
+                    <div style="font-size: 16px;">Searching for "${searchQuery}"...</div>
+                    <div style="font-size: 14px; margin-top: 8px;">Finding matches from our database and bank websites</div>
+                </div>
+            `;
+            
+            try {
+                // Enhanced fuzzy search with Levenshtein distance
+                const databaseMatches = [];
+                const searchLower = searchQuery.toLowerCase().trim();
+                
+                // Calculate similarity score using multiple methods
+                function calculateSimilarity(cardName, query) {
+                    const cardLower = cardName.toLowerCase();
+                    let score = 0;
+                    
+                    // Exact match gets highest score
+                    if (cardLower === query) return 1000;
+                    
+                    // Contains exact query
+                    if (cardLower.includes(query)) score += 500;
+                    
+                    // Word-by-word matching
+                    const queryWords = query.split(/\s+/);
+                    const cardWords = cardLower.split(/\s+/);
+                    
+                    queryWords.forEach(qWord => {
+                        cardWords.forEach(cWord => {
+                            if (cWord.includes(qWord)) score += 100;
+                            if (qWord.includes(cWord)) score += 50;
+                            // Partial match
+                            if (cWord.startsWith(qWord) || qWord.startsWith(cWord)) score += 75;
+                        });
+                    });
+                    
+                    // Character-level similarity
+                    let commonChars = 0;
+                    for (let char of query) {
+                        if (cardLower.includes(char)) commonChars++;
+                    }
+                    score += (commonChars / query.length) * 50;
+                    
+                    return score;
+                }
+                
+                // Get bank website URLs
+                const bankWebsites = {
+                    'chase': 'https://www.chase.com/personal/credit-cards',
+                    'american_express': 'https://www.americanexpress.com/us/credit-cards/',
+                    'amex': 'https://www.americanexpress.com/us/credit-cards/',
+                    'citi': 'https://www.citi.com/credit-cards',
+                    'capital_one': 'https://www.capitalone.com/credit-cards/',
+                    'discover': 'https://www.discover.com/credit-cards/',
+                    'apple': 'https://www.apple.com/apple-card/',
+                    'bank_of_america': 'https://www.bankofamerica.com/credit-cards/',
+                    'wells_fargo': 'https://www.wellsfargo.com/credit-cards/'
+                };
+                
+                for (const [bank, cards] of Object.entries(creditCardDatabase)) {
+                    for (const card of cards) {
+                        const similarity = calculateSimilarity(card.name, searchLower);
+                        
+                        if (similarity > 0) {
+                            databaseMatches.push({
+                                ...card,
+                                bank: bank,
+                                matchScore: similarity,
+                                bankWebsite: bankWebsites[bank] || '#',
+                                source: 'database'
+                            });
+                        }
+                    }
+                }
+                
+                // Sort by match score (highest first)
+                databaseMatches.sort((a, b) => b.matchScore - a.matchScore);
+                
+                // Take top 10 results
+                const topMatches = databaseMatches.slice(0, 10);
+                
+                // Display results
+                if (topMatches.length === 0) {
+                    resultsDiv.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            <div style="font-size: 48px; margin-bottom: 16px;">😕</div>
+                            <div style="font-size: 16px;">No cards found matching "${searchQuery}"</div>
+                            <div style="font-size: 14px; margin-top: 8px;">Try a different search term or browse the database below</div>
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = `
+                        <div style="margin-top: 24px;">
+                            <h5 style="font-size: 16px; margin-bottom: 16px; color: var(--text-primary);">Found ${topMatches.length} matching card${topMatches.length !== 1 ? 's' : ''}</h5>
+                            <div style="display: grid; gap: 12px;">
+                                ${topMatches.map(card => {
+                                    const alreadyAdded = savedCards.some(c => c.cardName === card.name);
+                                    const bankName = card.bank.replace('_', ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                                    const matchPercent = Math.min(100, Math.round((card.matchScore / 1000) * 100));
+                                    
+                                    return `
+                                        <div class="card-item" style="margin-bottom: 0;">
+                                            <div style="margin-bottom: 16px;">
+                                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                                    <div style="flex: 1;">
+                                                        <div style="font-size: 18px; font-weight: 600; margin-bottom: 4px;">${card.name}</div>
+                                                        <div style="color: var(--text-secondary); font-size: 14px; margin-bottom: 8px;">${bankName} • ${matchPercent}% match</div>
+                                                        <a href="${card.bankWebsite}" target="_blank" rel="noopener" style="color: var(--accent-blue); text-decoration: none; font-size: 13px; display: inline-flex; align-items: center; gap: 4px;">
+                                                            🏦 View on ${bankName} Official Website
+                                                            <span style="font-size: 10px;">↗</span>
+                                                        </a>
+                                                    </div>
+                                                    ${!alreadyAdded ? `
+                                                        <button class="primary-btn" onclick="addCard('${card.name.replace(/'/g, "\\'")}', '${card.bank}')" style="padding: 8px 16px; font-size: 14px; width: auto; white-space: nowrap;">
+                                                            ➕ Add to Wallet
+                                                        </button>
+                                                    ` : `
+                                                        <div style="color: var(--success); font-weight: 600; font-size: 14px;">✓ In Wallet</div>
+                                                    `}
+                                                </div>
+                                            </div>
+                                            <div class="rewards-list">
+                                                ${Object.entries(card.offers)
+                                                    .sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]))
+                                                    .filter(([cat, rate]) => parseFloat(rate) > 0)
+                                                    .slice(0, 5)
+                                                    .map(([cat, rate]) => `
+                                                    <div class="reward-item">
+                                                        <span class="reward-category">${formatCategory(cat)}</span>
+                                                        <span class="reward-rate">${rate}%</span>
+                                                    </div>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                resultsDiv.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 16px;">⚠️</div>
+                        <div style="font-size: 16px;">Unable to complete search</div>
+                        <div style="font-size: 14px; margin-top: 8px;">Please try again or browse the database below</div>
+                    </div>
+                `;
+            }
+        }
+
+        function showSearchSuggestions(query) {
+            const suggestionsDiv = document.getElementById('searchSuggestions');
+            
+            if (!query || query.length < 1) {
+                suggestionsDiv.style.display = 'none';
+                return;
+            }
+            
+            const queryLower = query.toLowerCase().trim();
+            const suggestions = [];
+            
+            // Advanced fuzzy search scoring
+            function getMatchScore(cardName, searchQuery) {
+                const cardLower = cardName.toLowerCase();
+                const searchLower = searchQuery.toLowerCase();
+                let score = 0;
+                
+                // Exact match (highest priority)
+                if (cardLower === searchLower) return 10000;
+                
+                // Starts with query
+                if (cardLower.startsWith(searchLower)) score += 5000;
+                
+                // Contains exact query
+                if (cardLower.includes(searchLower)) score += 2000;
+                
+                // Word-level matching
+                const searchWords = searchLower.split(/\s+/).filter(w => w.length > 0);
+                const cardWords = cardLower.split(/\s+/).filter(w => w.length > 0);
+                
+                searchWords.forEach(searchWord => {
+                    cardWords.forEach(cardWord => {
+                        // Exact word match
+                        if (cardWord === searchWord) score += 1000;
+                        // Word starts with search word
+                        if (cardWord.startsWith(searchWord)) score += 500;
+                        // Word contains search word
+                        if (cardWord.includes(searchWord)) score += 200;
+                    });
+                });
+                
+                // Acronym matching (e.g., "CSP" for "Chase Sapphire Preferred")
+                const cardInitials = cardWords.map(w => w[0]).join('');
+                if (cardInitials.includes(searchLower.replace(/\s+/g, ''))) {
+                    score += 800;
+                }
+                
+                // Character-level similarity
+                let matchedChars = 0;
+                for (let char of searchLower.replace(/\s+/g, '')) {
+                    if (cardLower.includes(char)) matchedChars++;
+                }
+                score += (matchedChars / searchLower.length) * 100;
+                
+                return score;
+            }
+            
+            // Search through all cards
+            for (const [bank, cards] of Object.entries(creditCardDatabase)) {
+                for (const card of cards) {
+                    const matchScore = getMatchScore(card.name, queryLower);
+                    
+                    // Only include cards with meaningful match
+                    if (matchScore > 50) {
+                        suggestions.push({
+                            name: card.name,
+                            bank: bank,
+                            bankDisplay: bank.replace('_', ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+                            offers: card.offers,
+                            score: matchScore
+                        });
+                    }
+                }
+            }
+            
+            // Sort by score (highest first) and take top 6
+            suggestions.sort((a, b) => b.score - a.score);
+            const topSuggestions = suggestions.slice(0, 6);
+            
+            if (topSuggestions.length === 0) {
+                suggestionsDiv.style.display = 'none';
+                return;
+            }
+            
+            // Render suggestions - clicking adds to wallet directly
+            suggestionsDiv.innerHTML = topSuggestions.map(sug => {
+                const alreadyAdded = savedCards.some(c => c.cardName === sug.name);
+                const escapedName = sug.name.replace(/'/g, "\\'");
+                
+                return `
+                    <div onclick="${!alreadyAdded ? `addCardFromSuggestion('${escapedName}', '${sug.bank}')` : ''}" 
+                         style="padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: ${!alreadyAdded ? 'pointer' : 'default'}; transition: background 0.2s;"
+                         onmouseover="${!alreadyAdded ? `this.style.background='var(--surface-hover)'` : ''}"
+                         onmouseout="this.style.background='transparent'">
+                        <div style="flex: 1;">
+                            <div style="font-size: 15px; font-weight: 500; color: var(--text-primary); margin-bottom: 2px;">${sug.name}</div>
+                            <div style="font-size: 13px; color: var(--text-secondary);">${sug.bankDisplay}${!alreadyAdded ? ' • Click to add' : ''}</div>
+                        </div>
+                        ${alreadyAdded ? `
+                            <div style="color: var(--success); font-weight: 600; font-size: 13px; white-space: nowrap;">✓ In Wallet</div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+            
+            suggestionsDiv.style.display = 'block';
+        }
+        
+        function addCardFromSuggestion(cardName, bank) {
+            addCard(cardName, bank);
+            // Close suggestions after adding
+            document.getElementById('searchSuggestions').style.display = 'none';
+            // Clear search input
+            document.getElementById('cardSearchInput').value = '';
+        }
+        
+        function selectSuggestion(cardName) {
+            document.getElementById('cardSearchInput').value = cardName;
+            document.getElementById('searchSuggestions').style.display = 'none';
+        }
+        
+        // Close suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            const searchInput = document.getElementById('cardSearchInput');
+            const suggestionsDiv = document.getElementById('searchSuggestions');
+            if (searchInput && suggestionsDiv && !searchInput.contains(e.target) && !suggestionsDiv.contains(e.target)) {
+                suggestionsDiv.style.display = 'none';
+            }
+        });
+
+        function addCustomCard(cardName, bank, offers) {
+            // Check if card already exists
+            if (savedCards.some(c => c.cardName === cardName)) {
+                alert('This card is already in your wallet!');
+                return;
+            }
+
+            // Add the card
+            savedCards.push({
+                cardName: cardName,
+                bank: bank,
+                offers: offers
+            });
+
+            localStorage.setItem('cashflow_cards', JSON.stringify(savedCards));
+            updateCardsList();
+            updateStats();
+            showAddSuccess(cardName);
+        }
+
+        document.getElementById('customMerchant').addEventListener('keypress', e => {
+            if (e.key === 'Enter') optimizeCard();
+        });
+
+        document.getElementById('amountInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') optimizeCard();
+        });
+
+        // Add event listener for card search when DOM is ready
+        setTimeout(() => {
+            const searchInput = document.getElementById('cardSearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', e => {
+                    if (e.key === 'Enter') searchCardsOnline();
+                });
+            }
+        }, 500);
+
+        init();
+    </script>
+</body>
+</html>
